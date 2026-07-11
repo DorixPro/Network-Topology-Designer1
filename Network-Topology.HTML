@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Topology Designer Pro</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        /* ----- reset & base with deep background graphics ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: #0a1424;
+            background-image:
+                radial-gradient(circle at 15% 25%, rgba(42, 107, 193, 0.12) 0%, transparent 35%),
+                radial-gradient(circle at 85% 70%, rgba(43, 122, 106, 0.10) 0%, transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(106, 79, 126, 0.08) 0%, transparent 30%),
+                linear-gradient(145deg, #0a1424 0%, #13233e 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,0.08), transparent),
+                radial-gradient(3px 3px at 30% 65%, rgba(255,255,255,0.06), transparent),
+                radial-gradient(2px 2px at 55% 15%, rgba(255,255,255,0.07), transparent),
+                radial-gradient(4px 4px at 75% 45%, rgba(255,255,255,0.05), transparent),
+                radial-gradient(2px 2px at 90% 80%, rgba(255,255,255,0.06), transparent),
+                radial-gradient(3px 3px at 20% 88%, rgba(255,255,255,0.04), transparent);
+            background-size: 180px 180px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatParticles 50s linear infinite;
+        }
+
+        @keyframes floatParticles {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, -10px) scale(1.02); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ----- main card (glass) ----- */
+        .topology-designer {
+            max-width: 1500px;
+            width: 100%;
+            background: rgba(18, 30, 50, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+            overflow: hidden;
+            padding: 28px 30px 32px;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* ----- header ----- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-area i {
+            font-size: 2.2rem;
+            color: #6aadf0;
+            background: rgba(26, 95, 180, 0.18);
+            padding: 12px;
+            border-radius: 18px;
+            box-shadow: 0 0 40px rgba(26, 95, 180, 0.08);
+        }
+
+        .logo-area h1 {
+            font-weight: 700;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #d6e8ff, #8ab8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-area .badge-pro {
+            background: linear-gradient(135deg, #1a5fb4, #2b7a6a);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            margin-left: 4px;
+            box-shadow: 0 0 24px rgba(26, 95, 180, 0.2);
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-bar button {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #c8daf0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-bar button i {
+            color: #7aa9d9;
+            font-size: 0.95rem;
+        }
+
+        .action-bar button:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        .action-bar .btn-danger {
+            color: #e07a8a;
+        }
+        .action-bar .btn-danger i {
+            color: #e07a8a;
+        }
+        .action-bar .btn-danger:hover {
+            background: rgba(200, 60, 70, 0.2);
+            border-color: rgba(200, 60, 70, 0.3);
+        }
+
+        .action-bar .btn-primary {
+            background: linear-gradient(135deg, #1a5fb4, #1f7a9e);
+            border-color: transparent;
+            color: white;
+        }
+        .action-bar .btn-primary i {
+            color: white;
+        }
+        .action-bar .btn-primary:hover {
+            background: linear-gradient(135deg, #134a8f, #1a6a8a);
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(26, 95, 180, 0.3);
+        }
+
+        /* ----- two-column layout: palette + canvas ----- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        /* ----- left sidebar (devices & zones) ----- */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 16px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-height: 580px;
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 3px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 22px;
+        }
+
+        .sidebar-section .section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #7a9ac0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding-bottom: 6px;
+        }
+
+        .device-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .device-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 8px;
+            border-radius: 12px;
+            color: #bdd0e8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: grab;
+            transition: all 0.15s;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .device-item i {
+            font-size: 1.2rem;
+            width: 1.8rem;
+            text-align: center;
+            color: #5b8fc9;
+        }
+
+        .device-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.06);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .device-item:active {
+            cursor: grabbing;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .zone-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            color: #bdd0e8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .zone-item i {
+            color: #6a8fbf;
+            font-size: 1rem;
+            width: 1.6rem;
+            text-align: center;
+        }
+
+        .zone-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .zone-color {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 4px;
+            margin-right: 2px;
+        }
+
+        /* ----- canvas wrapper (glass) ----- */
+        .canvas-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(2px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 6px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        #topologyCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #0d1a2e;
+            border-radius: 20px;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset;
+            cursor: default;
+            touch-action: none;
+            transition: box-shadow 0.3s;
+        }
+
+        #topologyCanvas:hover {
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset;
+        }
+
+        /* ----- footer: status + properties ----- */
+        .footer-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .status-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 24px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(4px);
+            padding: 6px 20px 6px 18px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #8aacd0;
+        }
+
+        .status-item i {
+            color: #5b8fc9;
+            width: 1.2rem;
+        }
+
+        .status-item .num {
+            font-weight: 700;
+            color: #d6e8ff;
+            margin-right: 2px;
+        }
+
+        #connectionHint {
+            background: rgba(26, 95, 180, 0.15);
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #8ab8f0;
+            border: 1px solid rgba(26, 95, 180, 0.1);
+        }
+
+        .properties-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(4px);
+            padding: 6px 20px 6px 18px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            min-height: 44px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .properties-panel .prop-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .properties-panel label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #6a8fbf;
+        }
+
+        .properties-panel input,
+        .properties-panel select {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            color: #d6e8ff;
+            outline: none;
+            font-weight: 500;
+            max-width: 100px;
+            backdrop-filter: blur(2px);
+        }
+
+        .properties-panel input:focus,
+        .properties-panel select:focus {
+            border-color: #1a5fb4;
+            box-shadow: 0 0 0 3px rgba(26, 95, 180, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .properties-panel input[type="color"] {
+            width: 32px;
+            padding: 2px;
+            border-radius: 30px;
+            background: transparent;
+        }
+
+        .properties-panel .prop-action {
+            background: linear-gradient(135deg, #1a5fb4, #1f7a9e);
+            border: none;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 12px rgba(26, 95, 180, 0.15);
+        }
+        .properties-panel .prop-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(26, 95, 180, 0.25);
+        }
+
+        #selectedNodeIdDisplay {
+            font-size: 0.7rem;
+            color: #6a8fbf;
+            font-weight: 500;
+            background: rgba(255,255,255,0.04);
+            padding: 2px 14px;
+            border-radius: 30px;
+        }
+
+        /* responsive */
+        @media (max-width: 960px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .sidebar { max-height: 200px; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; }
+            .sidebar-section { margin-bottom: 0; flex: 1; min-width: 140px; }
+            .device-list { flex-direction: row; flex-wrap: wrap; }
+        }
+        @media (max-width: 640px) {
+            .topology-designer { padding: 16px; border-radius: 32px; }
+            .action-bar button { font-size: 0.7rem; padding: 6px 12px; }
+            .footer-panel { flex-direction: column; align-items: stretch; }
+            .status-area, .properties-panel { border-radius: 30px; padding: 8px 16px; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="topology-designer">
+
+    <!-- header -->
+    <div class="header">
+        <div class="logo-area">
+            <i class="fas fa-sitemap"></i>
+            <h1>Topology Designer <span class="badge-pro">PRO</span></h1>
+        </div>
+        <div class="action-bar">
+            <button id="connectBtn" class="btn-primary"><i class="fas fa-link"></i> Connect</button>
+            <button id="duplicateBtn"><i class="fas fa-copy"></i> Duplicate</button>
+            <button id="deleteBtn" class="btn-danger"><i class="fas fa-trash-alt"></i> Delete</button>
+            <button id="exportJsonBtn"><i class="fas fa-file-code"></i> JSON</button>
+            <button id="importJsonBtn"><i class="fas fa-file-import"></i> Import</button>
+            <button id="exportSvgBtn"><i class="fas fa-image"></i> SVG</button>
+            <button id="exportPngBtn"><i class="fas fa-camera"></i> PNG</button>
+            <button id="helpBtn"><i class="fas fa-question-circle"></i> Help</button>
+            <button id="clearAllBtn" class="btn-danger"><i class="fas fa-eraser"></i> Clear</button>
+        </div>
+    </div>
+
+    <!-- main grid: sidebar + canvas -->
+    <div class="main-grid">
+        <!-- left sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <div class="section-title"><i class="fas fa-cube" style="margin-right:6px;"></i> DEVICES</div>
+                <div class="device-list">
+                    <span class="device-item" data-type="router"><i class="fas fa-router"></i> Router</span>
+                    <span class="device-item" data-type="switch"><i class="fas fa-network-wired"></i> Switch</span>
+                    <span class="device-item" data-type="loadbalancer"><i class="fas fa-scale-balanced"></i> Load Balancer</span>
+                    <span class="device-item" data-type="server"><i class="fas fa-server"></i> Server</span>
+                    <span class="device-item" data-type="database"><i class="fas fa-database"></i> Database</span>
+                    <span class="device-item" data-type="workstation"><i class="fas fa-desktop"></i> Workstation</span>
+                    <span class="device-item" data-type="vpn"><i class="fas fa-shield-halved"></i> VPN Gateway</span>
+                    <span class="device-item" data-type="amp"><i class="fas fa-shield-virus"></i> AMP</span>
+                    <span class="device-item" data-type="iot"><i class="fas fa-microchip"></i> IoT Device</span>
+                    <span class="device-item" data-type="wap"><i class="fas fa-wifi"></i> Wireless AP</span>
+                    <span class="device-item" data-type="internet"><i class="fas fa-globe"></i> Internet</span>
+                </div>
+            </div>
+            <div class="sidebar-section">
+                <div class="section-title"><i class="fas fa-layer-group" style="margin-right:6px;"></i> ZONES & SEGMENTS</div>
+                <div class="device-list">
+                    <span class="zone-item" data-zone="dmz"><i class="fas fa-shield"></i> <span class="zone-color" style="background:#e67e22;"></span> DMZ</span>
+                    <span class="zone-item" data-zone="vlan"><i class="fas fa-code-branch"></i> <span class="zone-color" style="background:#3498db;"></span> VLAN</span>
+                    <span class="zone-item" data-zone="prod"><i class="fas fa-server"></i> <span class="zone-color" style="background:#2ecc71;"></span> Production</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- canvas -->
+        <div class="canvas-wrapper">
+            <canvas id="topologyCanvas" width="1100" height="580"></canvas>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <div class="footer-panel">
+        <div class="status-area">
+            <span class="status-item"><i class="fas fa-circle-nodes"></i> <span class="num" id="nodeCount">0</span> nodes</span>
+            <span class="status-item"><i class="fas fa-link"></i> <span class="num" id="edgeCount">0</span> links</span>
+            <span id="connectionHint"><i class="fas fa-arrow-pointer"></i> Click node → drag to connect</span>
+        </div>
+        <div class="properties-panel" id="propertiesPanel">
+            <div class="prop-group">
+                <label><i class="fas fa-tag"></i> Label</label>
+                <input type="text" id="nodeLabelInput" placeholder="name" value="" />
+            </div>
+            <div class="prop-group">
+                <label><i class="fas fa-palette"></i></label>
+                <input type="color" id="nodeColorInput" value="#3a7bb5" style="width:32px;" />
+            </div>
+            <div class="prop-group">
+                <label><i class="fas fa-expand"></i></label>
+                <select id="nodeSizeSelect">
+                    <option value="28">S</option>
+                    <option value="36" selected>M</option>
+                    <option value="46">L</option>
+                </select>
+            </div>
+            <button class="prop-action" id="applyPropsBtn"><i class="fas fa-check"></i> Apply</button>
+            <span id="selectedNodeIdDisplay">none</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- canvas -----
+        const canvas = document.getElementById('topologyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ----- state -----
+        let nodes = [];
+        let edges = [];
+        let nextNodeId = 1;
+
+        let selectedNodeId = null;
+        let dragTargetId = null;
+        let dragOffset = { x: 0, y: 0 };
+        let mouseDownNodeId = null;
+        let lastSelectedId = null;
+
+        // ----- helpers -----
+        function getNodeById(id) { return nodes.find(n => n.id === id); }
+
+        // ----- icon mapping (FontAwesome) with attractive modern icons -----
+        function getIconForType(type) {
+            const map = {
+                'router': '\uf8d0',
+                'switch': '\uf6a9',
+                'loadbalancer': '\uf3e6',
+                'server': '\uf233',
+                'database': '\uf1c0',
+                'workstation': '\uf108',
+                'vpn': '\uf3ed',
+                'amp': '\uf3ed',
+                'iot': '\uf2db',
+                'wap': '\uf1eb',
+                'internet': '\uf0ac'
+            };
+            return map[type] || '\uf1e6';
+        }
+
+        // ----- color utils with gradient support -----
+        function lightenColor(hex, amt) {
+            let r = parseInt(hex.slice(1,3), 16);
+            let g = parseInt(hex.slice(3,5), 16);
+            let b = parseInt(hex.slice(5,7), 16);
+            r = Math.min(255, r + amt);
+            g = Math.min(255, g + amt);
+            b = Math.min(255, b + amt);
+            return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+        }
+
+        // ----- drawing with enhanced labels (attractive & aligned) -----
+        function drawTopology() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // background subtle grid
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i < canvas.width; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // edges with glow
+            for (let e of edges) {
+                const src = getNodeById(e.sourceId);
+                const tgt = getNodeById(e.targetId);
+                if (!src || !tgt) continue;
+                ctx.save();
+                ctx.shadowColor = 'rgba(26, 95, 180, 0.25)';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.moveTo(src.x, src.y);
+                ctx.lineTo(tgt.x, tgt.y);
+                ctx.strokeStyle = '#4a85c9';
+                ctx.lineWidth = 2.8;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.restore();
+
+                // mid dot with glow
+                const midX = (src.x + tgt.x) / 2;
+                const midY = (src.y + tgt.y) / 2;
+                ctx.save();
+                ctx.shadowColor = 'rgba(26, 95, 180, 0.3)';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(midX, midY, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#4a85c9';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // nodes with attractive gradients and aligned labels
+            for (let n of nodes) {
+                const isSelected = (n.id === selectedNodeId);
+                const radius = n.radius || 36;
+                const color = n.color || '#3a7bb5';
+
+                // shadow + gradient
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+                ctx.shadowBlur = 25;
+                ctx.shadowOffsetY = 5;
+
+                const grad = ctx.createRadialGradient(
+                    n.x - 12, n.y - 12, 8,
+                    n.x, n.y, radius + 14
+                );
+                grad.addColorStop(0, lightenColor(color, 60));
+                grad.addColorStop(0.6, color);
+                grad.addColorStop(1, lightenColor(color, -30));
+
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.restore();
+
+                // outer glow ring
+                ctx.save();
+                ctx.shadowColor = isSelected ? 'rgba(247, 201, 72, 0.5)' : 'rgba(255,255,255,0.05)';
+                ctx.shadowBlur = isSelected ? 25 : 8;
+                ctx.strokeStyle = isSelected ? '#f7c948' : 'rgba(255,255,255,0.15)';
+                ctx.lineWidth = isSelected ? 4 : 2;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, radius + 2, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.restore();
+
+                // icon with glow
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 12;
+                ctx.font = '24px "Font Awesome 6 Free"';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(getIconForType(n.type), n.x, n.y - 1);
+                ctx.shadowBlur = 0;
+                ctx.restore();
+
+                // ----- ATTRACTIVE LABEL with background pill (aligned) -----
+                const labelText = n.label || n.type;
+                ctx.save();
+                
+                // measure text for background pill
+                ctx.font = 'bold 11px "Inter", "Segoe UI", sans-serif';
+                const metrics = ctx.measureText(labelText);
+                const textWidth = metrics.width;
+                const padX = 12;
+                const padY = 6;
+                const labelY = n.y + radius + 18;
+                const bgWidth = textWidth + padX * 2;
+                const bgHeight = 22;
+                const bgX = n.x - bgWidth / 2;
+                const bgY = labelY - 10;
+
+                // background pill with blur
+                ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                ctx.shadowBlur = 16;
+                ctx.fillStyle = 'rgba(13, 26, 46, 0.75)';
+                ctx.beginPath();
+                ctx.roundRect(bgX, bgY, bgWidth, bgHeight, 12);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // border glow
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bgX, bgY, bgWidth, bgHeight, 12);
+                ctx.stroke();
+
+                // label text (clean white with subtle shadow)
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 4;
+                ctx.fillStyle = '#f0f7ff';
+                ctx.font = 'bold 11px "Inter", "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelText, n.x, labelY);
+                ctx.shadowBlur = 0;
+                ctx.restore();
+
+                // selection ring (dashed, outside)
+                if (isSelected) {
+                    ctx.save();
+                    ctx.setLineDash([5, 7]);
+                    ctx.strokeStyle = '#f5b042';
+                    ctx.lineWidth = 2.8;
+                    ctx.shadowColor = 'rgba(245, 176, 66, 0.3)';
+                    ctx.shadowBlur = 16;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, radius + 12, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // update status
+            document.getElementById('nodeCount').innerText = nodes.length;
+            document.getElementById('edgeCount').innerText = edges.length;
+        }
+
+        // helper for roundRect
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+            if (w < 2 * r) r = w / 2;
+            if (h < 2 * r) r = h / 2;
+            this.moveTo(x + r, y);
+            this.lineTo(x + w - r, y);
+            this.quadraticCurveTo(x + w, y, x + w, y + r);
+            this.lineTo(x + w, y + h - r);
+            this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            this.lineTo(x + r, y + h);
+            this.quadraticCurveTo(x, y + h, x, y + h - r);
+            this.lineTo(x, y + r);
+            this.quadraticCurveTo(x, y, x + r, y);
+            return this;
+        };
+
+        // ----- add node with better default positions (grid-aligned) -----
+        function addNode(type, x, y, customLabel = null, color = null, radius = null) {
+            const labelMap = {
+                router: 'Router', switch: 'Switch', loadbalancer: 'LB', server: 'Server',
+                database: 'DB', workstation: 'WS', vpn: 'VPN', amp: 'AMP',
+                iot: 'IoT', wap: 'WAP', internet: 'Internet'
+            };
+            const colorMap = {
+                router: '#1f5f9e', switch: '#2b7a6a', loadbalancer: '#b87333',
+                server: '#6a4f7e', database: '#b15a3a', workstation: '#3f6f8a',
+                vpn: '#1f7a7a', amp: '#8e44ad', iot: '#5d6d7e', wap: '#2980b9',
+                internet: '#1a6e8a'
+            };
+            
+            // Snap to grid (20px) for cleaner alignment
+            const snap = 20;
+            const snappedX = Math.round(x / snap) * snap;
+            const snappedY = Math.round(y / snap) * snap;
+            
+            const node = {
+                id: nextNodeId++,
+                x: Math.min(canvas.width - 50, Math.max(50, snappedX)),
+                y: Math.min(canvas.height - 50, Math.max(50, snappedY)),
+                type: type,
+                label: customLabel || labelMap[type] || type,
+                color: color || colorMap[type] || '#3a7bb5',
+                radius: radius || 36
+            };
+            nodes.push(node);
+            drawTopology();
+            return node;
+        }
+
+        // ----- hit test -----
+        function hitTestNode(mx, my) {
+            for (let i = nodes.length - 1; i >= 0; i--) {
+                const n = nodes[i];
+                const dx = mx - n.x, dy = my - n.y;
+                if (Math.sqrt(dx*dx + dy*dy) <= (n.radius || 36) + 10) return n;
+            }
+            return null;
+        }
+
+        // ----- connection logic -----
+        function startConnection(nodeId) {
+            if (selectedNodeId === nodeId) {
+                selectedNodeId = null;
+                document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+                updatePropertiesPanel(null);
+                drawTopology();
+                return;
+            }
+            if (selectedNodeId !== null) {
+                const src = getNodeById(selectedNodeId);
+                const tgt = getNodeById(nodeId);
+                if (src && tgt && src.id !== tgt.id) {
+                    const exists = edges.some(e =>
+                        (e.sourceId === src.id && e.targetId === tgt.id) ||
+                        (e.sourceId === tgt.id && e.targetId === src.id)
+                    );
+                    if (!exists) edges.push({ sourceId: src.id, targetId: tgt.id });
+                }
+                selectedNodeId = null;
+                document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+                updatePropertiesPanel(null);
+                drawTopology();
+                return;
+            }
+            selectedNodeId = nodeId;
+            document.getElementById('connectionHint').innerHTML = `<i class="fas fa-link"></i> Select target node (click to connect)`;
+            updatePropertiesPanel(nodeId);
+            drawTopology();
+        }
+
+        // ----- properties panel -----
+        function updatePropertiesPanel(nodeId) {
+            const node = nodeId ? getNodeById(nodeId) : null;
+            const display = document.getElementById('selectedNodeIdDisplay');
+            if (!node) {
+                display.innerText = 'none';
+                document.getElementById('nodeLabelInput').value = '';
+                document.getElementById('nodeColorInput').value = '#3a7bb5';
+                document.getElementById('nodeSizeSelect').value = '36';
+                lastSelectedId = null;
+                return;
+            }
+            lastSelectedId = node.id;
+            display.innerText = `ID: ${node.id} (${node.type})`;
+            document.getElementById('nodeLabelInput').value = node.label || '';
+            document.getElementById('nodeColorInput').value = node.color || '#3a7bb5';
+            document.getElementById('nodeSizeSelect').value = node.radius || 36;
+        }
+
+        function applyProperties() {
+            if (lastSelectedId === null) return;
+            const node = getNodeById(lastSelectedId);
+            if (!node) return;
+            node.label = document.getElementById('nodeLabelInput').value.trim() || node.type;
+            node.color = document.getElementById('nodeColorInput').value;
+            node.radius = parseInt(document.getElementById('nodeSizeSelect').value, 10);
+            drawTopology();
+            updatePropertiesPanel(lastSelectedId);
+        }
+
+        // ----- delete selected -----
+        function deleteSelected() {
+            const id = selectedNodeId !== null ? selectedNodeId : lastSelectedId;
+            if (id === null) return;
+            edges = edges.filter(e => e.sourceId !== id && e.targetId !== id);
+            nodes = nodes.filter(n => n.id !== id);
+            if (selectedNodeId === id) selectedNodeId = null;
+            if (lastSelectedId === id) lastSelectedId = null;
+            document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+            updatePropertiesPanel(null);
+            drawTopology();
+        }
+
+        // ----- duplicate -----
+        function duplicateSelected() {
+            if (lastSelectedId === null) return;
+            const src = getNodeById(lastSelectedId);
+            if (!src) return;
+            const newNode = addNode(src.type, src.x + 60, src.y + 50, src.label + '-copy', src.color, src.radius);
+            selectedNodeId = newNode.id;
+            updatePropertiesPanel(newNode.id);
+            drawTopology();
+        }
+
+        // ----- clear -----
+        function clearAll() {
+            nodes = [];
+            edges = [];
+            selectedNodeId = null;
+            lastSelectedId = null;
+            nextNodeId = 1;
+            document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+            updatePropertiesPanel(null);
+            drawTopology();
+        }
+
+        // ----- export / import -----
+        function exportData() {
+            const data = { nodes: nodes.map(n => ({ id: n.id, type: n.type, label: n.label, x: n.x, y: n.y, color: n.color, radius: n.radius })), edges: edges.map(e => ({ source: e.sourceId, target: e.targetId })) };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `topology_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (!data.nodes) throw new Error('invalid');
+                        nodes = [];
+                        edges = [];
+                        selectedNodeId = null;
+                        lastSelectedId = null;
+                        nextNodeId = 1;
+                        for (let n of data.nodes) {
+                            nodes.push({ id: n.id || nextNodeId++, type: n.type || 'server', label: n.label || n.type || 'node', x: n.x || 100, y: n.y || 100, color: n.color || '#3a7bb5', radius: n.radius || 36 });
+                        }
+                        for (let e of data.edges) {
+                            edges.push({ sourceId: e.source, targetId: e.target });
+                        }
+                        const maxId = nodes.reduce((a, n) => Math.max(a, n.id), 0);
+                        nextNodeId = maxId + 1;
+                        drawTopology();
+                        updatePropertiesPanel(null);
+                        document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+                    } catch (err) { alert('Invalid JSON'); }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // ----- SVG / PNG export -----
+        function exportSvg() {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            svg.setAttribute('width', canvas.width);
+            svg.setAttribute('height', canvas.height);
+            svg.setAttribute('viewBox', `0 0 ${canvas.width} ${canvas.height}`);
+            const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            bg.setAttribute('width', canvas.width);
+            bg.setAttribute('height', canvas.height);
+            bg.setAttribute('fill', '#0d1a2e');
+            svg.appendChild(bg);
+            for (let e of edges) {
+                const src = getNodeById(e.sourceId);
+                const tgt = getNodeById(e.targetId);
+                if (!src || !tgt) continue;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', src.x);
+                line.setAttribute('y1', src.y);
+                line.setAttribute('x2', tgt.x);
+                line.setAttribute('y2', tgt.y);
+                line.setAttribute('stroke', '#4a85c9');
+                line.setAttribute('stroke-width', '2.5');
+                svg.appendChild(line);
+            }
+            for (let n of nodes) {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', n.x);
+                circle.setAttribute('cy', n.y);
+                circle.setAttribute('r', n.radius || 36);
+                circle.setAttribute('fill', n.color || '#3a7bb5');
+                circle.setAttribute('stroke', 'rgba(255,255,255,0.2)');
+                circle.setAttribute('stroke-width', '2');
+                svg.appendChild(circle);
+                // label with background
+                const labelText = n.label || n.type;
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', n.x);
+                text.setAttribute('y', n.y + (n.radius || 36) + 18);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#f0f7ff');
+                text.setAttribute('font-size', '11');
+                text.setAttribute('font-family', 'Inter, sans-serif');
+                text.setAttribute('font-weight', 'bold');
+                text.textContent = labelText;
+                svg.appendChild(text);
+            }
+            const serializer = new XMLSerializer();
+            const svgStr = serializer.serializeToString(svg);
+            const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'topology.svg';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function exportPng() {
+            const link = document.createElement('a');
+            link.download = 'topology.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // ----- canvas events -----
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+            const hit = hitTestNode(mx, my);
+            if (hit) {
+                mouseDownNodeId = hit.id;
+                dragOffset.x = mx - hit.x;
+                dragOffset.y = my - hit.y;
+                dragTargetId = hit.id;
+                if (e.shiftKey) {
+                    selectedNodeId = null;
+                    updatePropertiesPanel(hit.id);
+                    drawTopology();
+                    return;
+                }
+            } else {
+                mouseDownNodeId = null;
+                dragTargetId = null;
+                if (selectedNodeId !== null) {
+                    selectedNodeId = null;
+                    document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+                    updatePropertiesPanel(null);
+                    drawTopology();
+                }
+            }
+        }
+
+        function handleMouseMove(e) {
+            if (dragTargetId === null) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+            const node = getNodeById(dragTargetId);
+            if (!node) return;
+            // Snap to grid while dragging
+            const snap = 20;
+            node.x = Math.min(canvas.width - 40, Math.max(40, Math.round((mx - dragOffset.x) / snap) * snap));
+            node.y = Math.min(canvas.height - 40, Math.max(40, Math.round((my - dragOffset.y) / snap) * snap));
+            drawTopology();
+        }
+
+        function handleMouseUp(e) {
+            if (dragTargetId !== null) {
+                const node = getNodeById(dragTargetId);
+                if (node) {
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    const mx = (e.clientX - rect.left) * scaleX;
+                    const my = (e.clientY - rect.top) * scaleY;
+                    const dx = mx - node.x, dy = my - node.y;
+                    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && !e.shiftKey) {
+                        startConnection(node.id);
+                    }
+                }
+                dragTargetId = null;
+                mouseDownNodeId = null;
+            }
+        }
+
+        // ----- palette drag -----
+        function setupPalette() {
+            document.querySelectorAll('.device-item').forEach(item => {
+                item.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    const type = this.dataset.type;
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    let cx = (e.clientX - rect.left) * scaleX;
+                    let cy = (e.clientY - rect.top) * scaleY;
+                    cx = Math.min(canvas.width - 60, Math.max(60, cx));
+                    cy = Math.min(canvas.height - 60, Math.max(60, cy));
+                    addNode(type, cx, cy);
+                });
+            });
+            document.querySelectorAll('.zone-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const zone = this.dataset.zone;
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = canvas.width / rect.width;
+                    const scaleY = canvas.height / rect.height;
+                    let cx = (rect.width / 2) * scaleX;
+                    let cy = (rect.height / 2) * scaleY;
+                    const colorMap = { dmz: '#e67e22', vlan: '#3498db', prod: '#2ecc71' };
+                    const labelMap = { dmz: 'DMZ', vlan: 'VLAN', prod: 'Production' };
+                    const node = addNode('server', cx + (Math.random()*60-30), cy + (Math.random()*60-30), labelMap[zone] || zone, colorMap[zone] || '#3a7bb5', 38);
+                    node.type = 'zone';
+                    drawTopology();
+                });
+            });
+        }
+
+        // ----- clean sample topology (aligned grid) -----
+        function initSample() {
+            // Aligned positions on a grid
+            const r1 = addNode('router', 140, 160, 'Core-R1', '#1f5f9e', 40);
+            const s1 = addNode('switch', 380, 100, 'SW-D1', '#2b7a6a', 36);
+            const s2 = addNode('switch', 380, 280, 'SW-D2', '#2b7a6a', 36);
+            const lb = addNode('loadbalancer', 580, 180, 'LB-Prod', '#b87333', 36);
+            const w1 = addNode('workstation', 780, 80, 'WS-1', '#3f6f8a', 32);
+            const w2 = addNode('workstation', 780, 180, 'WS-2', '#3f6f8a', 32);
+            const w3 = addNode('workstation', 780, 280, 'WS-3', '#3f6f8a', 32);
+            const db = addNode('database', 580, 380, 'DB-Master', '#b15a3a', 34);
+            const sv = addNode('server', 200, 420, 'Web-Srv', '#6a4f7e', 36);
+            const fw = addNode('vpn', 440, 440, 'VPN-GW', '#1f7a7a', 34);
+            const ap = addNode('wap', 640, 440, 'AP-1', '#2980b9', 32);
+            const amp = addNode('amp', 280, 300, 'AMP-Malware', '#8e44ad', 32);
+
+            edges.push({ sourceId: r1.id, targetId: s1.id });
+            edges.push({ sourceId: r1.id, targetId: s2.id });
+            edges.push({ sourceId: r1.id, targetId: fw.id });
+            edges.push({ sourceId: s1.id, targetId: lb.id });
+            edges.push({ sourceId: s1.id, targetId: amp.id });
+            edges.push({ sourceId: s2.id, targetId: w1.id });
+            edges.push({ sourceId: s2.id, targetId: w2.id });
+            edges.push({ sourceId: s2.id, targetId: w3.id });
+            edges.push({ sourceId: s2.id, targetId: db.id });
+            edges.push({ sourceId: lb.id, targetId: sv.id });
+            edges.push({ sourceId: fw.id, targetId: ap.id });
+            drawTopology();
+        }
+
+        // ----- bind UI -----
+        document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+        document.getElementById('exportJsonBtn').addEventListener('click', exportData);
+        document.getElementById('importJsonBtn').addEventListener('click', importData);
+        document.getElementById('exportSvgBtn').addEventListener('click', exportSvg);
+        document.getElementById('exportPngBtn').addEventListener('click', exportPng);
+        document.getElementById('deleteBtn').addEventListener('click', deleteSelected);
+        document.getElementById('duplicateBtn').addEventListener('click', duplicateSelected);
+        document.getElementById('applyPropsBtn').addEventListener('click', applyProperties);
+        document.getElementById('helpBtn').addEventListener('click', () => alert('Click a node to select, then click another to connect.\nShift+click to edit properties.\nDrag devices from the sidebar.'));
+
+        document.getElementById('connectBtn').addEventListener('click', function() {
+            if (selectedNodeId !== null) {
+                selectedNodeId = null;
+                document.getElementById('connectionHint').innerHTML = `<i class="fas fa-arrow-pointer"></i> Click node → drag to connect`;
+                updatePropertiesPanel(null);
+                drawTopology();
+            } else {
+                document.getElementById('connectionHint').innerHTML = `<i class="fas fa-link"></i> Click a node to start connection`;
+            }
+        });
+
+        canvas.addEventListener('mousedown', handleMouseDown);
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        canvas.addEventListener('dblclick', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+            addNode('workstation', mx, my, 'WS-' + (nodes.filter(n => n.type === 'workstation').length + 1));
+        });
+
+        setupPalette();
+        initSample();
+    })();
+</script>
+</body>
+</html>
